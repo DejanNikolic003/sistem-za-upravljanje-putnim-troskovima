@@ -1,0 +1,30 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="StampaZaglavlje.master.cs" Inherits="KorisnickiInterfejs.StampaZaglavlje" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head id="Head1" runat="server">
+    <title>Fakultet Info</title>
+    <link href="~/Styles/Site.css" rel="stylesheet" type="text/css" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="stampa-pozadina">
+    <form id="Form1" runat="server">
+        <div class="stampa-zaglavlje">
+            <asp:Image ID="Image1" runat="server" CssClass="stampa-logo" ImageUrl="~/Slike/ZnakUniverziteta.bmp" />
+            <div class="stampa-ustanova">
+                <p>UNIVERSITY OF NOVI SAD</p>
+                <p>TECHNICAL FACULTY &quot;MIHAJLO PUPIN&quot;</p>
+                <p>ZRENJANIN</p>
+                <p>SERBIA</p>
+            </div>
+            <asp:Image ID="Image2" runat="server" CssClass="stampa-logo" ImageUrl="~/Slike/PupinLogo.bmp" />
+        </div>
+
+        <div class="stampa-main main">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+    </form>
+</body>
+</html>

@@ -1,0 +1,28 @@
+USE SistemPutnihTroskova;
+GO
+CREATE OR ALTER VIEW vw_PregledPutnihNaloga AS
+SELECT 
+    pn.id_putnog_naloga AS IdPutnogNaloga,
+    pn.id_korisnika,
+    k.korisnicko_ime,
+    k.id,
+    pn.polazna_lokacija AS PolaznaLokacija,
+    pn.destinacija AS Destinacija,
+    pn.datum_polaska AS DatumPolaska,
+    pn.datum_povratka AS DatumPovratka,
+    pn.prevozno_sredstvo AS PrevoznoSredstvo,
+    ISNULL(SUM(t.iznos), 0) AS UkupniTroskovi
+FROM PutniNalog pn
+JOIN Korisnik k ON pn.id_korisnika = k.id
+LEFT JOIN Trosak t ON pn.id_putnog_naloga = t.id_putnog_naloga
+GROUP BY 
+    pn.id_putnog_naloga,
+    pn.id_korisnika,   
+    k.korisnicko_ime,
+    k.id,
+    pn.polazna_lokacija,
+    pn.destinacija,
+    pn.datum_polaska,
+    pn.datum_povratka,
+    pn.prevozno_sredstvo;
+GO

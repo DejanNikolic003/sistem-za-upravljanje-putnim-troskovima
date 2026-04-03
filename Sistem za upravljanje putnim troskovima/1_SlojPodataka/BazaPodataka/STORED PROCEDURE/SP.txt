@@ -1,0 +1,125 @@
+CREATE PROCEDURE sp_DodajPutniNalog
+    @id_korisnika INT,
+    @datum_polaska DATE,
+    @datum_povratka DATE,
+    @polazna_lokacija VARCHAR(100),
+    @destinacija VARCHAR(100),
+    @prevozno_sredstvo VARCHAR(50)
+AS
+BEGIN
+    INSERT INTO PutniNalog
+    (id_korisnika, datum_polaska, datum_povratka, polazna_lokacija, destinacija, prevozno_sredstvo)
+    VALUES
+    (@id_korisnika, @datum_polaska, @datum_povratka, @polazna_lokacija, @destinacija, @prevozno_sredstvo)
+END
+GO
+
+CREATE PROCEDURE sp_IzmeniPutniNalog
+    @id_putnog_naloga INT,
+    @datum_polaska DATE,
+    @datum_povratka DATE,
+    @polazna_lokacija VARCHAR(100),
+    @destinacija VARCHAR(100),
+    @prevozno_sredstvo VARCHAR(50)
+AS
+BEGIN
+    UPDATE PutniNalog
+    SET 
+        datum_polaska = @datum_polaska,
+        datum_povratka = @datum_povratka,
+        polazna_lokacija = @polazna_lokacija,
+        destinacija = @destinacija,
+        prevozno_sredstvo = @prevozno_sredstvo
+    WHERE id_putnog_naloga = @id_putnog_naloga
+END
+GO
+
+CREATE PROCEDURE sp_ObrisiPutniNalog
+    @id_putnog_naloga INT
+AS
+BEGIN
+    DELETE FROM PutniNalog
+    WHERE id_putnog_naloga = @id_putnog_naloga
+END
+GO
+
+CREATE PROCEDURE sp_DodajTrosak
+    @id_putnog_naloga INT,
+    @tip_troska VARCHAR(50),
+    @iznos DECIMAL(10,2),
+    @opis VARCHAR(255),
+    @datum_troska DATETIME
+AS
+BEGIN
+    INSERT INTO Trosak
+    (id_putnog_naloga, tip_troska, iznos, opis, datum_troska)
+    VALUES
+    (@id_putnog_naloga, @tip_troska, @iznos, @opis, @datum_troska)
+END
+GO
+
+CREATE PROCEDURE sp_IzmeniTrosak
+    @id_troska INT,
+    @tip_troska VARCHAR(50),
+    @iznos DECIMAL(10,2),
+    @opis VARCHAR(255),
+    @datum_troska DATETIME
+AS
+BEGIN
+    UPDATE Trosak
+    SET
+        tip_troska = @tip_troska,
+        iznos = @iznos,
+        opis = @opis,
+        datum_troska = @datum_troska
+    WHERE id_troska = @id_troska
+END
+GO
+
+CREATE PROCEDURE sp_ObrisiTrosaka
+    @id_troska INT
+AS
+BEGIN
+    DELETE FROM Trosak
+    WHERE id_troska = @id_troska
+END
+GO
+
+CREATE PROCEDURE sp_FiltrirajPutneNaloge
+    @destinacija VARCHAR(100) = NULL,
+    @datum_od DATE = NULL,
+    @datum_do DATE = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT 
+        IdKorisnika     = id_korisnika,
+        KorisnickoIme   = korisnicko_ime,
+        IdPutnogNaloga  = IdPutnogNaloga,
+        DatumPolaska    = DatumPolaska,
+        DatumPovratka   = DatumPovratka,
+        PolaznaLokacija = PolaznaLokacija,
+        Destinacija     = Destinacija,
+        PrevoznoSredstvo= PrevoznoSredstvo,
+        UkupniTroskovi  = UkupniTroskovi
+    FROM vw_PregledPutnihNaloga
+    WHERE
+        (@destinacija IS NULL OR Destinacija LIKE '%' + @destinacija + '%')
+        AND (@datum_od IS NULL OR DatumPolaska >= @datum_od)
+        AND (@datum_do IS NULL OR DatumPovratka <= @datum_do);
+END
+
+CREATE OR ALTER PROCEDURE sp_VratiTroskovePoPutnomNalogu
+    @IdPutnogNaloga INT
+AS
+BEGIN
+    SELECT 
+        id_troska AS IdTroska,
+        tip_troska AS TipTroska,
+        iznos AS Iznos,
+        opis AS Opis,
+        datum_troska AS DatumTroska
+    FROM Trosak
+    WHERE id_putnog_naloga = @IdPutnogNaloga
+    ORDER BY datum_troska DESC
+END
